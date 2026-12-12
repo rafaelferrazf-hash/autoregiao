@@ -18,9 +18,11 @@ import AdminPublicidade from "@/components/AdminPublicidade";
 import { formatarCnpj } from "@/lib/cnpj";
 import AdminVisitas from "@/components/AdminVisitas";
 import AdminRepasse from "@/components/AdminRepasse";
+import { useParametroUrl } from "@/lib/parametroUrl";
 
 const ABAS = ["Resumo", "Visitas", "Lojas", "Relatórios", "Banners", "Anúncios", "Usuários"] as const;
 type Aba = (typeof ABAS)[number];
+const slugAba = (a: Aba) => a.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 const COR_STATUS: Record<string, { bg: string; color: string }> = {
   ativo: { bg: "#D1FAE5", color: "#065F46" },
@@ -52,7 +54,10 @@ export default function Admin() {
   const [autorizado, setAutorizado] = useState(false);
   const [verificando, setVerificando] = useState(true);
   const [menuAberto, setMenuAberto] = useState(false);
-  const [aba, setAba] = useState<Aba>("Resumo");
+  // Aba no endereço (?aba=lojas): o gesto/botão de voltar volta à aba anterior em vez de sair do admin.
+  const [abaUrl, mudarAba] = useParametroUrl("aba", "resumo");
+  const aba: Aba = ABAS.find(a => slugAba(a) === abaUrl) ?? "Resumo";
+  const setAba = (nova: Aba) => { mudarAba(slugAba(nova)); window.scrollTo(0, 0); };
   const [cupomGerado, setCupomGerado] = useState("");
   const [gerando, setGerando] = useState(false);
   const [resumo, setResumo] = useState<ResumoAdmin | null>(null);

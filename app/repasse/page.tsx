@@ -6,6 +6,7 @@ import { CartaoRepasse, PortaoRepasse, TopoRepasse, useAcessoRepasse } from "@/c
 import { supabase } from "@/lib/supabase";
 import { usuarioAtual } from "@/lib/dados/usuario";
 import { lerPreco } from "@/lib/formatar";
+import { useParametroUrl } from "@/lib/parametroUrl";
 import { LIMITE_REPASSE_ATIVOS, type RepasseComLoja } from "@/lib/repasse";
 
 // Repasse: carros que as lojas oferecem a outras lojas (troca, carro fora do perfil, com reparo).
@@ -15,7 +16,10 @@ const semAcento = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 
 export default function PaginaRepasse() {
   const acesso = useAcessoRepasse();
-  const [aba, setAba] = useState<"todos" | "meus">("todos");
+  // Aba no endereço: o gesto/botão de voltar volta à aba anterior.
+  const [abaUrl, mudarAba] = useParametroUrl("aba", "todos");
+  const aba: "todos" | "meus" = abaUrl === "meus" ? "meus" : "todos";
+  const setAba = (a: "todos" | "meus") => mudarAba(a);
   const [todos, setTodos] = useState<RepasseComLoja[] | null>(null);
   const [meus, setMeus] = useState<RepasseComLoja[] | null>(null);
   const [erro, setErro] = useState("");

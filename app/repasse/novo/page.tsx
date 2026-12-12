@@ -146,7 +146,7 @@ export default function NovoRepasse() {
       setSalvando(false);
       return setErro(j.erro || "Não foi possível salvar. Tente de novo.");
     }
-    router.push(`/repasse/${editandoId ?? j.id}`);
+    router.replace(`/repasse/${editandoId ?? j.id}`);
   }
 
   const input = { width: "100%", padding: "9px 12px", border: "1.5px solid #E8E6E1", borderRadius: 8, fontSize: 14, color: "#1A1917", background: "#F7F6F3", outline: "none", boxSizing: "border-box" as const };

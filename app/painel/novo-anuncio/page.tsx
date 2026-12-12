@@ -15,6 +15,7 @@ import { formatarPreco, lerPreco } from "@/lib/formatar";
 import { lerAnoFipe, modeloBase } from "@/lib/nomesVeiculo";
 import Icone from "@/components/Icone";
 import PortaoParticular from "@/components/PortaoParticular";
+import { useParametroUrl } from "@/lib/parametroUrl";
 
 // Foto nova (file, ainda não enviada) ou já publicada (url, no modo edição).
 type FotoPreview = { file?: File; url?: string; preview: string };
@@ -42,7 +43,12 @@ function camposFipe(f: EscolhaFipe | null) {
 }
 
 export default function NovoAnuncio() {
-  const [etapa, setEtapa] = useState(1);
+  // Etapa no endereço (?etapa=2): o gesto/botão de voltar volta uma etapa (sem perder o que foi digitado),
+  // em vez de sair do formulário. Só abre etapas já alcançadas (validadas) nesta visita.
+  const [etapaUrl, mudarEtapaUrl] = useParametroUrl("etapa", "1");
+  const [alcancada, setAlcancada] = useState(1);
+  const [concluido, setConcluido] = useState(false);
+  const etapa = concluido ? 4 : Math.min(Math.max(Number(etapaUrl) || 1, 1), alcancada);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [fotos, setFotos] = useState<FotoPreview[]>([]);
@@ -269,12 +275,31 @@ export default function NovoAnuncio() {
       return;
     }
 
-    setEtapa(4);
+    setConcluido(true);
+    window.scrollTo(0, 0);
   }
+
+  // Depois de publicar, voltar não reabre o formulário (evita publicar o mesmo carro duas vezes): vai para os anúncios.
+  useEffect(() => {
+    if (!concluido) return;
+    const aoVoltar = () => window.location.replace("/painel?aba=anuncios");
+    window.addEventListener("popstate", aoVoltar);
+    return () => window.removeEventListener("popstate", aoVoltar);
+  }, [concluido]);
 
   function avancar() {
     if (!validarEtapa()) return;
-    setEtapa(e => e + 1);
+    const proxima = etapa + 1;
+    setAlcancada(a => Math.max(a, proxima));
+    mudarEtapaUrl(String(proxima));
+    window.scrollTo(0, 0);
+  }
+
+  function voltarEtapa() {
+    setErro("");
+    // A etapa anterior já está no histórico: voltar de verdade (igual ao gesto).
+    if (Number(etapaUrl) === etapa && window.history.length > 1) window.history.back();
+    else mudarEtapaUrl(String(etapa - 1), true);
   }
 
   if (etapa === 4) return (
@@ -284,8 +309,8 @@ export default function NovoAnuncio() {
         <div style={{ fontSize: 26, fontWeight: 800, color: "#1A1917", marginBottom: 8 }}>{editandoId ? "Anúncio atualizado!" : "Anúncio publicado!"}</div>
         <p style={{ fontSize: 15, color: "#7A7670", marginBottom: 24 }}>{editandoId ? "As alterações já estão no site." : "Seu veículo já está visível para compradores da região."}</p>
         <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-          <Link href="/painel" style={{ padding: "10px 24px", border: "1.5px solid #E8E6E1", borderRadius: 8, textDecoration: "none", color: "#1A1917", fontWeight: 500, fontSize: 14 }}>Ver painel</Link>
-          <Link href="/veiculos" style={{ padding: "10px 24px", background: "#FF6600", color: "#fff", borderRadius: 8, textDecoration: "none", fontWeight: 600, fontSize: 14 }}>Ver anúncios</Link>
+          <Link href="/painel?aba=anuncios" replace style={{ padding: "10px 24px", border: "1.5px solid #E8E6E1", borderRadius: 8, textDecoration: "none", color: "#1A1917", fontWeight: 500, fontSize: 14 }}>Ver meus anúncios</Link>
+          <Link href="/veiculos" replace style={{ padding: "10px 24px", background: "#FF6600", color: "#fff", borderRadius: 8, textDecoration: "none", fontWeight: 600, fontSize: 14 }}>Ver o site</Link>
         </div>
       </div>
     </main>
@@ -297,7 +322,7 @@ export default function NovoAnuncio() {
         <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
           <Logo />
         </Link>
-        <Link href="/painel" style={{ fontSize: 13, color: "#7A7670", textDecoration: "none" }}>← Voltar ao painel</Link>
+        <Link href="/painel" replace style={{ fontSize: 13, color: "#7A7670", textDecoration: "none" }}>← Voltar ao painel</Link>
       </nav>
 
       <div style={{ paddingTop: 80, paddingBottom: 60, display: "flex", justifyContent: "center", padding: "80px 24px 60px" }}>
@@ -571,7 +596,7 @@ export default function NovoAnuncio() {
 
             <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
               {etapa > 1 && (
-                <button onClick={() => setEtapa(e => e - 1)}
+                <button onClick={voltarEtapa}
                   style={{ flex: 1, padding: "10px", border: "1.5px solid #E8E6E1", borderRadius: 8, background: "#fff", color: "#1A1917", fontSize: 14, fontWeight: 500, cursor: "pointer" }}>
                   ← Voltar
                 </button>

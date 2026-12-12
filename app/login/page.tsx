@@ -33,7 +33,7 @@ export default function Login() {
         // Sem página pedida: o admin vai para /admin, os lojistas para o painel.
         const inicio = ehAdmin(data.user?.email) ? "/admin" : "/painel";
         const destino = next && next.startsWith("/") && !next.startsWith("//") ? next : inicio;
-        setTimeout(() => { window.location.href = destino; }, 1500);
+        setTimeout(() => { window.location.replace(destino); }, 1500); // replace: voltar do painel não reabre o login
       }
     } catch (e) {
       setCarregando(false);

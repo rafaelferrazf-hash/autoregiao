@@ -21,11 +21,17 @@ import PerfilLoja from "@/components/PerfilLoja";
 import Icone, { type NomeIcone } from "@/components/Icone";
 import { DIAS_DESFAZER_VENDA, dentroDoPrazoDesfazer } from "@/lib/desfazerVenda";
 import { acessoDivulgar } from "@/lib/divulgar";
+import { mudarParametros, useParametroUrl } from "@/lib/parametroUrl";
 
 export default function Painel() {
   // Dentro dos apps das lojas: sem cupom nem compra de plano (ver lib/appLoja.ts).
   const emApp = useEmAppDaLoja();
-  const [abaAtiva, setAbaAtiva] = useState("dashboard");
+  // Aba no endereço (?aba=anuncios): o gesto/botão de voltar volta à aba anterior em vez de sair do painel.
+  const [abaAtiva] = useParametroUrl("aba", "dashboard");
+  const setAbaAtiva = (aba: string) => {
+    mudarParametros({ aba: aba === "dashboard" ? null : aba, lista: null });
+    window.scrollTo(0, 0);
+  };
   const [menuConta, setMenuConta] = useState(false);
   const [nomeUsuario, setNomeUsuario] = useState("...");
   const [nomeLoja, setNomeLoja] = useState("Minha Loja");
@@ -116,7 +122,9 @@ export default function Painel() {
 
   const verTodos = abaAtiva === "anuncios";
   // "Meus anúncios": ativos/pausados de um lado, vendidos do outro (o resumo mostra só os que não foram vendidos).
-  const [listaVendidos, setListaVendidos] = useState(false);
+  const [lista, setLista] = useParametroUrl("lista", "");
+  const listaVendidos = lista === "vendidos";
+  const setListaVendidos = (v: boolean) => setLista(v ? "vendidos" : "", true);
   const naoVendidos = anunciosReais.filter(a => a.status !== "vendido");
   const vendidos = anunciosReais.filter(a => a.status === "vendido");
   const anunciosVisiveis = verTodos ? (listaVendidos ? vendidos : naoVendidos) : naoVendidos.slice(0, 5);
@@ -428,7 +436,7 @@ export default function Painel() {
                 ) : <div style={{ fontSize: 14, fontWeight: 700, color: "#1A1917" }}>Anúncios recentes</div>}
                 {verTodos
                   ? <button onClick={() => setAbaAtiva("dashboard")} style={{ fontSize: 12, color: "#FF6600", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}>← Voltar ao resumo</button>
-                  : (naoVendidos.length > 5 || vendidos.length > 0) && <button onClick={() => { setListaVendidos(false); setAbaAtiva("anuncios"); }} style={{ fontSize: 12, color: "#FF6600", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}>Ver todos ({naoVendidos.length}{vendidos.length ? ` + ${vendidos.length} vendidos` : ""}) →</button>}
+                  : (naoVendidos.length > 5 || vendidos.length > 0) && <button onClick={() => setAbaAtiva("anuncios")} style={{ fontSize: 12, color: "#FF6600", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}>Ver todos ({naoVendidos.length}{vendidos.length ? ` + ${vendidos.length} vendidos` : ""}) →</button>}
               </div>
 
               {pausados > 0 && limite !== null && (

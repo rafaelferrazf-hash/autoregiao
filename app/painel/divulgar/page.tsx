@@ -3,6 +3,7 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import Icone from "@/components/Icone";
 import { useEffect, useState } from "react";
+import { useFecharAoVoltar } from "@/lib/parametroUrl";
 import { supabase } from "@/lib/supabase";
 import { usuarioAtual } from "@/lib/dados/usuario";
 import { buscarLojaDoUsuario } from "@/lib/dados/lojas";
@@ -51,6 +52,7 @@ export default function Divulgar() {
   const [erro, setErro] = useState("");
   const [kit, setKit] = useState<Record<string, Gerada>>({});
   const [segurar, setSegurar] = useState<string | null>(null); // iPhone: imagem aberta para "tocar e segurar"
+  useFecharAoVoltar(!!segurar, () => setSegurar(null));
   const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
@@ -135,7 +137,7 @@ export default function Divulgar() {
       `}</style>
       <nav style={{ background: "#fff", borderBottom: "1px solid #E8E6E1", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 16px" }}>
         <Link href="/" style={{ display: "flex", alignItems: "center", textDecoration: "none" }}><Logo /></Link>
-        <Link href="/painel" style={{ fontSize: 13, color: "#7A7670", textDecoration: "none" }}>← Voltar ao painel</Link>
+        <Link href="/painel" replace style={{ fontSize: 13, color: "#7A7670", textDecoration: "none" }}>← Voltar ao painel</Link>
       </nav>
 
       <div style={{ maxWidth: 1060, margin: "0 auto", padding: "28px 16px 64px" }}>

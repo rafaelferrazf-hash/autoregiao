@@ -62,7 +62,7 @@ export default function Planos() {
         <Link href="/" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none" }}>
           <Logo />
         </Link>
-        <Link href="/painel" style={{ fontSize: 13, color: "#7A7670", textDecoration: "none" }}>← Voltar ao painel</Link>
+        <Link href="/painel" replace style={{ fontSize: 13, color: "#7A7670", textDecoration: "none" }}>← Voltar ao painel</Link>
       </nav>
 
       <div style={{ maxWidth: 1000, margin: "0 auto", padding: "28px 16px 56px" }}>

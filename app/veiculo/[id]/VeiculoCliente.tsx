@@ -5,6 +5,7 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import BotoesConta from "@/components/BotoesConta";
 import { useState, useEffect, useRef } from "react";
+import { useFecharAoVoltar } from "@/lib/parametroUrl";
 import { buscarSemelhantes } from "@/lib/dados/veiculos";
 import BotaoFavorito from "@/components/BotaoFavorito";
 import CartaoVeiculo, { abaixoDaFipe, SeloPreco } from "@/components/CartaoVeiculo";
@@ -25,6 +26,8 @@ export default function Veiculo({ inicial }: { inicial: VeiculoComLoja }) {
   const veiculo = inicial;
   const [fotoAtiva, setFotoAtiva] = useState(0);
   const [lightbox, setLightbox] = useState(false);
+  // Foto ampliada aberta: o gesto/botão de voltar fecha a foto em vez de sair do anúncio.
+  useFecharAoVoltar(lightbox, () => setLightbox(false));
   const [menuAberto, setMenuAberto] = useState(false);
   const [semelhantes, setSemelhantes] = useState<VeiculoComLoja[]>([]);
 

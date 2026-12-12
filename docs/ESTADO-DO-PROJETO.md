@@ -1,7 +1,7 @@
 # AutoRegião — estado do projeto
 
 Leia isto no começo de cada conversa. Atualize ao terminar uma etapa (seção "Histórico" e "Pendências").
-Última atualização: 26/11/2026.
+Última atualização: 12/12/2026.
 
 ## O que é
 Classificados de veículos (carros, motos, utilitários) de lojas e particulares de uma região.
@@ -213,6 +213,12 @@ estiver funcionando perfeitamente** (inclusive pagamentos reais e app na Google 
 - 26/11/2026 (pedido do Rafael no cadastro): carroceria "Picape" aparece como **"Picape / Caminhonete"** (`rotuloCarroceria`;
   valor gravado continua "Picape" para a busca não se dividir; vitrine "Picapes e caminhonetes à venda"). Cores: lista maior
   (`lib/cores.ts`, 22 cores) + **"Outra cor (digitar)"** (até 30 letras; anúncio antigo com cor fora da lista abre no campo de texto).
+
+- 12/12/2026: **voltar (gesto do iPhone / botão do Android) não sai mais do painel para o início**: abas do painel e do
+  Repasse no endereço (`?aba=`), etapas do novo anúncio (`?etapa=`, sem perder o que foi digitado), depois de publicar voltar
+  vai para "Meus anúncios" (evita anúncio repetido), foto ampliada e imagem do Divulgar fecham com o voltar
+  (`lib/parametroUrl.ts`: `useParametroUrl`, `useFecharAoVoltar`). Situação em 12/12: 3 lojas reais (WL 17 carros, Daniel 1,
+  B & e 0 e sem WhatsApp), nenhum anúncio novo desde 27/11; picos de visitas em 05–07/12 e 11/12 eram robôs na Tabela FIPE.
 
 ## Pendências (em ordem sugerida)
 **Roteiro do lançamento (13/10/2026): `docs/ROTEIRO-LANCAMENTO.md`**. Etapas, responsáveis, checagem final em 30/10

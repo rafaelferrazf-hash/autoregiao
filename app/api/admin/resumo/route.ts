@@ -18,8 +18,8 @@ export async function GET() {
     admin.from("lojas").select("id, nome, cidade, plano, expira_em, criado_em, ativo, usuario_id, verificada, demonstracao, cnpj, razao_social, cnpj_situacao").order("criado_em", { ascending: false }),
     admin.from("veiculos").select("id, nome, preco, status, ativo, loja_id, criado_em, lojas(nome)").order("criado_em", { ascending: false }),
     admin.auth.admin.listUsers({ perPage: 1000 }),
-    admin.from("eventos_veiculo").select("id", { count: "exact", head: true }).eq("tipo", "visualizacao").gte("criado_em", dias(30)),
-    admin.from("eventos_veiculo").select("id", { count: "exact", head: true }).neq("tipo", "visualizacao").gte("criado_em", dias(30)),
+    admin.from("eventos_veiculo").select("id, veiculos!inner(demonstracao)", { count: "exact", head: true }).eq("veiculos.demonstracao", false).eq("tipo", "visualizacao").gte("criado_em", dias(30)),
+    admin.from("eventos_veiculo").select("id, veiculos!inner(demonstracao)", { count: "exact", head: true }).eq("veiculos.demonstracao", false).neq("tipo", "visualizacao").gte("criado_em", dias(30)),
     admin.from("pagamentos").select("valor, aprovado_em").eq("status", "approved"),
   ]);
   const aprovados = pagRes.data ?? [];

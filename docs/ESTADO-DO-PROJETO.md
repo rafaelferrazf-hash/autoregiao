@@ -1,7 +1,7 @@
 # AutoRegião — estado do projeto
 
 Leia isto no começo de cada conversa. Atualize ao terminar uma etapa (seção "Histórico" e "Pendências").
-Última atualização: 12/12/2026.
+Última atualização: 17/12/2026.
 
 ## O que é
 Classificados de veículos (carros, motos, utilitários) de lojas e particulares de uma região.
@@ -219,6 +219,10 @@ estiver funcionando perfeitamente** (inclusive pagamentos reais e app na Google 
   vai para "Meus anúncios" (evita anúncio repetido), foto ampliada e imagem do Divulgar fecham com o voltar
   (`lib/parametroUrl.ts`: `useParametroUrl`, `useFecharAoVoltar`). Situação em 12/12: 3 lojas reais (WL 17 carros, Daniel 1,
   B & e 0 e sem WhatsApp), nenhum anúncio novo desde 27/11; picos de visitas em 05–07/12 e 11/12 eram robôs na Tabela FIPE.
+
+- 17/12/2026: aba **"Contatos"** no /admin (`components/AdminContatos`, `/api/admin/contatos`; o quadro "Contatos (30 dias)" do Resumo
+  abre ela): últimos contatos (carro, loja, WhatsApp/ligação, hora) e carros mais procurados. Contatos e visualizações do /admin
+  não contam mais carros de demonstração. Abas do /admin também no endereço (`?aba=`). Menu do /admin vira "três risquinhos" até 1000px.
 
 ## Pendências (em ordem sugerida)
 **Roteiro do lançamento (13/10/2026): `docs/ROTEIRO-LANCAMENTO.md`**. Etapas, responsáveis, checagem final em 30/10

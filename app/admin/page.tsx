@@ -17,10 +17,11 @@ import Icone, { type NomeIcone } from "@/components/Icone";
 import AdminPublicidade from "@/components/AdminPublicidade";
 import { formatarCnpj } from "@/lib/cnpj";
 import AdminVisitas from "@/components/AdminVisitas";
+import AdminContatos from "@/components/AdminContatos";
 import AdminRepasse from "@/components/AdminRepasse";
 import { useParametroUrl } from "@/lib/parametroUrl";
 
-const ABAS = ["Resumo", "Visitas", "Lojas", "Relatórios", "Banners", "Anúncios", "Usuários"] as const;
+const ABAS = ["Resumo", "Visitas", "Contatos", "Lojas", "Relatórios", "Banners", "Anúncios", "Usuários"] as const;
 type Aba = (typeof ABAS)[number];
 const slugAba = (a: Aba) => a.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -128,6 +129,7 @@ export default function Admin() {
   const subtitulo: Record<Aba, string> = {
     Resumo: `Visão geral do AutoRegião — ${mesAtual.charAt(0).toUpperCase() + mesAtual.slice(1)}`,
     Visitas: "Quantas pessoas abrem o site e os apps, de onde vêm e o que procuram.",
+    Contatos: "Toques em WhatsApp e Ligar nos últimos 30 dias: qual carro, qual loja e quando.",
     Lojas: "Estender prazo, desativar/reativar lojas e dar o selo “Loja verificada”. A loja vitalícia do dono fica protegida.",
     "Banners": "Publicidade paga: banners do carrossel (até 4 no ar) e anúncio flutuante (até 5, sorteados a cada visita).",
     "Relatórios": "Relatório do mês de cada loja: vai por e-mail sozinho no dia 1º; aqui você manda pelo WhatsApp.",
@@ -144,9 +146,11 @@ export default function Admin() {
         .stats-grid-admin { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
         .receita-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .tabela-rolavel { overflow-x: auto; }
-        @media (max-width: 768px) {
+        @media (max-width: 1000px) {
           .admin-nav-links { display: none !important; }
           .admin-hamburger { display: flex !important; }
+        }
+        @media (max-width: 768px) {
           .stats-grid-admin { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
           .receita-grid { grid-template-columns: 1fr !important; }
         }
@@ -197,9 +201,9 @@ export default function Admin() {
                 { label: "Lojas cadastradas", value: n(t?.lojas), icon: "loja", change: t ? `+${t.lojas_7d} nos últimos 7 dias` : "", ir: "Lojas" as Aba },
                 { label: "Veículos ativos", value: n(t?.veiculos_ativos), icon: "carro", change: t ? `+${t.veiculos_7d} nos últimos 7 dias` : "", ir: "Anúncios" as Aba },
                 { label: "Usuários cadastrados", value: n(t?.usuarios), icon: "usuarios", change: t ? `+${t.usuarios_30d} nos últimos 30 dias` : "", ir: "Usuários" as Aba },
-                { label: "Contatos (30 dias)", value: n(t?.contatos_30d), icon: "whatsapp", change: t ? `${n(t.visualizacoes_30d)} visualizações` : "", ir: null },
+                { label: "Contatos (30 dias)", value: n(t?.contatos_30d), icon: "whatsapp", change: t ? `${n(t.visualizacoes_30d)} visualizações` : "", ir: "Contatos" as Aba },
               ].map(s => (
-                <div key={s.label} onClick={() => s.ir && setAba(s.ir)} style={{ background: "#fff", border: "1.5px solid #E8E6E1", borderRadius: 12, padding: "16px", cursor: s.ir ? "pointer" : "default" }}>
+                <div key={s.label} role="button" tabIndex={0} onClick={() => setAba(s.ir)} onKeyDown={e => { if (e.key === "Enter") setAba(s.ir); }} style={{ background: "#fff", border: "1.5px solid #E8E6E1", borderRadius: 12, padding: "16px", cursor: "pointer" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
                     <div style={{ fontSize: 11, fontWeight: 600, color: "#7A7670", textTransform: "uppercase", letterSpacing: 0.4 }}>{s.label}</div>
                     <span style={{ color: "#FF6600", display: "flex" }}><Icone nome={s.icon as NomeIcone} tamanho={20} /></span>
@@ -422,6 +426,7 @@ export default function Admin() {
 
         {/* ===================== BANNERS ===================== */}
         {aba === "Visitas" && <AdminVisitas />}
+        {aba === "Contatos" && <AdminContatos />}
         {aba === "Banners" && <AdminPublicidade />}
 
         {/* ===================== ANÚNCIOS ===================== */}
